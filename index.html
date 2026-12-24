@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jesper 🐴 Horse Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@400;500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F0F2F8;--warm-white:#F7F9FC;--parchment:#E4E8F4;--hay:#C4A55A;--hay-light:#E0CFA0;--hay-dark:#8B6F2E;--earth:#1B2A4A;--forest:#243B6E;--forest-light:#3A5490;--forest-muted:#6B8CBE;--forest-pale:#EEF2FA;--rust:#4A6FA5;--rust-light:#D6E2F4;--ink:#1A2238;--muted:#5A6A8A;--border:#C8D4E8;--shadow:rgba(27,42,74,0.1)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--cream);font-family:'Jost',sans-serif;color:var(--ink);min-height:100vh;font-size:16px}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+
+/* HEADER */
+.hub-header{position:relative;z-index:1;background:var(--warm-white);border-bottom:1px solid var(--border);padding:20px 20px 0}
+.hub-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:var(--hay-dark);margin-bottom:8px;font-weight:500}
+.hub-title{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,7vw,46px);font-weight:600;color:var(--earth);line-height:1.05;margin-bottom:16px}
+.hub-title em{color:var(--forest);font-style:italic}
+
+/* MAIN TABS */
+.tab-nav{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border-bottom:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:12px 16px;border:none;background:none;cursor:pointer;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.2s;font-weight:500}
+.tab-btn.active{color:var(--forest);border-bottom-color:var(--forest)}
+
+/* TAB PANELS */
+.tab-panel{display:none;position:relative;z-index:1}
+.tab-panel.active{display:block;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* SUB TABS */
+.sub-tab-bar{background:var(--cream);border-bottom:1px solid var(--border);padding:0 20px;display:flex;gap:0;position:sticky;top:0;z-index:40}
+.sub-tab-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;padding:10px 16px;border:none;background:none;cursor:pointer;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.2s;font-weight:500}
+.sub-tab-btn.active{color:var(--forest);border-bottom-color:var(--forest)}
+.sub-panel{display:none}
+.sub-panel.active{display:block;animation:fadeIn 0.25s ease}
+
+.content{max-width:680px;margin:0 auto;padding:24px 20px 80px}
+.section{margin-bottom:32px}
+.section-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--hay-dark);margin-bottom:14px;font-weight:500}
+.card{background:var(--warm-white);border:1px solid var(--border);border-radius:16px;padding:20px 22px;margin-bottom:14px;box-shadow:0 2px 16px var(--shadow)}
+.badge{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;font-weight:500}
+.badge-green{background:#D6E8D6;color:var(--forest)}
+.badge-amber{background:#F0E4C8;color:var(--hay-dark)}
+.sync-status{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.08em;text-align:right;margin-bottom:8px;opacity:0.7;min-height:14px}
+.info-box{background:#EFF6EF;border:1px solid #B5D9B8;border-radius:10px;padding:12px 14px;font-size:13px;color:var(--forest);margin-top:12px;display:flex;gap:8px;align-items:flex-start;line-height:1.6}
+.warn-box{background:#FBF0EC;border:1px solid #F2C8BC;border-radius:10px;padding:12px 14px;font-size:13px;color:var(--rust);margin-top:12px;display:flex;gap:8px;align-items:flex-start;line-height:1.6}
+
+/* PHOTO */
+.jesper-photo{width:100%;max-height:300px;object-fit:cover;border-radius:16px;margin-bottom:16px;display:block}
+.jesper-photo-placeholder{width:100%;height:200px;background:var(--parchment);border-radius:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:center;font-size:48px;border:2px dashed var(--border)}
+
+/* PROFILE FIELDS */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.profile-field{background:var(--cream);border-radius:12px;padding:14px 16px;border:1px solid var(--border);position:relative}
+.profile-field-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:500}
+.profile-field-value{font-size:16px;font-weight:600;color:var(--ink);min-height:24px}
+.profile-field-input{font-size:15px;font-weight:500;color:var(--ink);background:var(--warm-white);border:1px solid var(--forest-muted);outline:none;width:100%;font-family:'Jost',sans-serif;border-radius:6px;padding:4px 8px;margin-top:4px;display:none}
+.profile-field-input.show{display:block}
+.edit-field-btn{position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer;font-size:13px;opacity:0.35;transition:opacity 0.2s}
+.edit-field-btn:hover{opacity:1}
+.field-actions{display:none;gap:6px;margin-top:8px}
+.field-actions.show{display:flex}
+.field-save{padding:5px 12px;background:var(--forest);color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;font-weight:500}
+.field-cancel{padding:5px 12px;background:none;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+
+/* FEED */
+.feed-line{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 0;border-bottom:1px dashed var(--border);gap:12px}
+.feed-line:last-child{border-bottom:none}
+.feed-lbl{color:var(--muted);font-size:14px;flex-shrink:0;padding-top:2px}
+.feed-val-wrap{flex:1;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.feed-val{font-weight:500;color:var(--ink);font-size:14px}
+.feed-input{font-size:14px;font-weight:500;color:var(--ink);background:var(--warm-white);border:1px solid var(--forest-muted);outline:none;font-family:'Jost',sans-serif;border-radius:6px;padding:4px 8px;text-align:right;width:100%;display:none}
+.feed-input.show{display:block}
+.feed-edit-btn{background:none;border:none;cursor:pointer;font-size:12px;opacity:0.35;transition:opacity 0.2s;padding:1px 4px;margin-left:4px}
+.feed-edit-btn:hover{opacity:1}
+.feed-actions{display:none;gap:6px;margin-top:4px}
+.feed-actions.show{display:flex;justify-content:flex-end}
+.feed-save{padding:4px 10px;background:var(--forest);color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;font-weight:500}
+.feed-cancel{padding:4px 10px;background:none;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+
+/* DOCS */
+.upload-area{border:2px dashed var(--border);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all 0.2s;display:block;text-decoration:none}
+.upload-area:hover{border-color:var(--forest-muted);background:var(--forest-pale)}
+.upload-icon{font-size:28px;margin-bottom:8px}
+.upload-text strong{color:var(--forest);display:block;margin-bottom:4px;font-size:14px}
+.upload-text{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* RIDING LOG STATS */
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.month-nav-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:8px 16px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);transition:all 0.2s}
+.month-nav-btn:hover{border-color:var(--forest);color:var(--forest)}
+.month-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--earth)}
+.month-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.summary-stat{background:var(--cream);border-radius:12px;padding:16px 8px;border:1px solid var(--border);text-align:center}
+.summary-val{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--forest);font-weight:600;display:block;line-height:1}
+.summary-lbl{font-size:13px;color:var(--muted);margin-top:6px;font-weight:400}
+
+/* WEEK/MONTH GRID */
+.week-nav-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.week-nav-inner{display:flex;align-items:center;gap:8px;flex:1}
+.week-nav-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 12px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);transition:all 0.2s}
+.week-nav-btn:hover{border-color:var(--forest);color:var(--forest)}
+.week-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.06em}
+.view-toggle-btn{flex-shrink:0;background:none;border:1px solid var(--border);border-radius:8px;padding:5px 12px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);transition:all 0.2s}
+.view-toggle-btn:hover{border-color:var(--forest);color:var(--forest)}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px}
+.day-cell{border-radius:10px;padding:7px 4px;border:1px solid var(--border);cursor:pointer;transition:all 0.2s;min-height:72px;display:flex;flex-direction:column;gap:3px;background:var(--warm-white)}
+.day-cell:hover:not(.no-interact){border-color:var(--forest-muted);background:var(--forest-pale)}
+.day-cell.today{border-color:var(--hay)!important;background:rgba(200,169,110,0.06)}
+.day-cell.no-interact{cursor:default;pointer-events:none}
+.day-cell.future-empty{opacity:0.4;background:var(--cream)}
+.day-cell.scheduled{border-color:var(--forest-muted);border-style:dashed}
+.day-header{display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:4px}
+.day-dow{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+.day-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);font-weight:500}
+.day-cell.today .day-num{color:var(--hay-dark);font-weight:700}
+.day-type-pill{font-size:8px;font-weight:600;border-radius:4px;padding:2px 4px;text-align:center;line-height:1.3;margin-bottom:2px}
+.pill-lesson-l{background:#D6E8D6;color:var(--forest)}
+.pill-lesson-b{background:rgba(107,63,160,0.15);color:#6B3FA0}
+.pill-lesson-o{background:rgba(107,140,190,0.2);color:var(--forest)}
+.pill-jump{background:#F0E4C8;color:var(--hay-dark)}
+.pill-flat{background:#EDE5D8;color:var(--earth)}
+.pill-grid{background:rgba(122,158,126,0.2);color:#4A7A50}
+.pill-ground{background:#F2DDD6;color:var(--rust)}
+.pill-hack{background:rgba(200,169,110,0.15);color:var(--hay-dark)}
+.pill-darian{background:rgba(107,63,160,0.12);color:#6B3FA0}
+.pill-rest{color:var(--border);font-size:8px;text-align:center}
+.pill-future{opacity:0.6;border:1px dashed currentColor}
+.day-note-preview{font-size:8px;color:var(--muted);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.month-grid-wrap{display:none}
+.month-dow-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.month-dow-hdr{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:4px}
+.month-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.month-day-cell{border-radius:8px;padding:5px 3px;border:1px solid var(--border);cursor:pointer;transition:all 0.2s;min-height:52px;display:flex;flex-direction:column;gap:2px;background:var(--warm-white)}
+.month-day-cell:hover:not(.no-interact):not(.other-month){border-color:var(--forest-muted);background:var(--forest-pale)}
+.month-day-cell.today{border-color:var(--hay)!important;background:rgba(200,169,110,0.06)}
+.month-day-cell.no-interact.future-empty{opacity:0.3;background:var(--cream)}
+.month-day-cell.other-month{opacity:0.2;cursor:default;pointer-events:none;background:var(--cream)}
+.month-day-cell.scheduled{border-color:var(--forest-muted);border-style:dashed}
+.month-day-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-align:center;font-weight:500}
+.month-day-cell.today .month-day-num{color:var(--hay-dark);font-weight:700}
+.month-day-pill{font-size:7px;font-weight:700;border-radius:3px;padding:1px 3px;text-align:center;line-height:1.3}
+.log-hint{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;margin-top:6px;letter-spacing:0.05em}
+
+/* GOOGLE CALENDAR */
+.gcal-wrap{border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-bottom:14px;background:var(--warm-white);box-shadow:0 2px 16px var(--shadow)}
+.gcal-wrap iframe{display:block;width:100%}
+.lesson-add-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.lesson-add-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 12px;background:var(--warm-white);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;transition:all 0.2s;font-family:'Jost',sans-serif;text-align:center}
+.lesson-add-btn:hover{border-color:var(--forest);background:var(--forest-pale);color:var(--forest)}
+.lesson-add-btn.laken{border-left:3px solid var(--forest)}
+.lesson-add-btn.other{border-left:3px solid var(--forest-muted)}
+.lesson-add-btn small{font-size:12px;color:var(--muted);font-weight:400}
+
+/* SHOW SAVINGS */
+.show-item{background:var(--cream);border-radius:12px;padding:18px;border:1px solid var(--border);margin-bottom:12px}
+.show-item-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.show-item-name{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--earth);margin-bottom:2px}
+.show-item-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.08em}
+.show-item-target{font-family:'DM Mono',monospace;font-size:13px;color:var(--forest);font-weight:500;text-align:right}
+.show-item-target small{display:block;font-size:10px;color:var(--muted)}
+.progress-track{background:var(--border);border-radius:99px;height:10px;overflow:hidden;margin-bottom:8px}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--hay),var(--forest-muted));transition:width 0.8s ease}
+.progress-labels{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)}
+.progress-saved{color:var(--forest);font-weight:500}
+.show-add-btn{flex:1;display:flex;align-items:center;justify-content:center;background:none;border:1px dashed var(--border);border-radius:8px;padding:8px 6px;cursor:pointer;font-size:13px;color:var(--forest);font-family:'Jost',sans-serif;font-weight:500;transition:all 0.2s}
+.show-add-btn:hover{border-color:var(--forest);background:var(--forest-pale)}
+
+/* DEWORMER */
+.deworm-list{display:flex;flex-direction:column;gap:10px}
+.deworm-item{display:flex;align-items:center;gap:14px;background:var(--warm-white);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 8px var(--shadow)}
+.deworm-item:hover{border-color:var(--forest-muted)}
+.deworm-item.checked{background:var(--forest-pale);border-color:var(--forest-muted)}
+.deworm-checkbox{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:13px;font-weight:600}
+.deworm-item.checked .deworm-checkbox{background:var(--forest);border-color:var(--forest);color:#fff}
+.deworm-label{font-size:16px;font-weight:500;color:var(--ink);flex:1}
+.deworm-item.checked .deworm-label{color:var(--forest)}
+.deworm-date{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.deworm-item.checked .deworm-date{color:var(--forest-muted)}
+
+/* VET */
+.vet-list{display:flex;flex-direction:column;gap:10px}
+.vet-item{display:flex;align-items:center;gap:12px;background:var(--warm-white);border:1px solid var(--border);border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px var(--shadow)}
+.vet-item.past-item{background:var(--cream);opacity:0.75}
+.vet-item.done-item{background:var(--forest-pale);border-color:var(--forest-muted)}
+.vet-date-lbl{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--forest);min-width:52px;text-align:center;line-height:1.3}
+.vet-divider{width:1px;height:36px;background:var(--border);flex-shrink:0}
+.vet-content{flex:1}
+.vet-title{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.vet-detail{font-size:13px;color:var(--muted)}
+.vet-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.vet-cost{font-family:'DM Mono',monospace;font-size:12px;color:var(--forest);font-weight:500}
+.vet-done-btn{background:none;border:1px solid var(--forest-muted);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:9px;color:var(--forest);transition:all 0.2s;white-space:nowrap}
+.vet-done-btn:hover{background:var(--forest);color:#fff}
+.vet-del-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;opacity:0.4;transition:all 0.2s}
+.vet-del-btn:hover{opacity:1;color:var(--rust)}
+.add-vet-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;cursor:pointer;font-size:14px;font-weight:500;color:var(--forest);background:none;border:1px dashed var(--border);border-radius:12px;font-family:'Jost',sans-serif;width:100%;transition:all 0.2s;margin-top:8px}
+.deworm-item{display:flex;align-items:flex-start;gap:14px;background:var(--warm-white);border:1px solid var(--border);border-radius:12px;padding:16px;transition:all 0.2s;box-shadow:0 2px 8px var(--shadow);margin-bottom:10px}
+.deworm-item.checked{background:var(--forest-pale);border-color:var(--forest-muted)}
+.deworm-checkbox{width:26px;height:26px;min-width:26px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:13px;font-weight:600;cursor:pointer;margin-top:2px;flex-shrink:0}
+.checked-box{background:var(--forest);border-color:var(--forest);color:#fff}
+.unchecked-box{background:transparent}
+.deworm-item.checked .deworm-checkbox{background:var(--forest);border-color:var(--forest);color:#fff}
+.deworm-body{flex:1;display:flex;flex-direction:column;gap:8px}
+.deworm-top{display:flex;justify-content:space-between;align-items:center}
+.deworm-label{font-size:16px;font-weight:500;color:var(--ink)}
+.deworm-item.checked .deworm-label{color:var(--forest)}
+.deworm-date{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.deworm-item.checked .deworm-date{color:var(--forest-muted)}
+.deworm-note-row{width:100%}
+.deworm-note-input{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-family:'Jost',sans-serif;font-size:13px;color:var(--ink);background:var(--cream);outline:none;transition:all 0.2s}
+.deworm-note-input:focus{border-color:var(--forest-muted);background:var(--warm-white)}
+.deworm-item.checked .deworm-note-input{background:var(--forest-pale)}
+.deworm-list{display:flex;flex-direction:column;gap:0}
+.add-vet-btn:hover{border-color:var(--forest);background:var(--forest-pale)}
+
+/* TO DO */
+.todo-add-row{display:flex;gap:8px;margin-bottom:14px}
+.todo-input{flex:1;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-family:'Jost',sans-serif;font-size:14px;color:var(--ink);background:var(--warm-white);outline:none}
+.todo-input:focus{border-color:var(--forest-muted)}
+.todo-add-btn{padding:12px 16px;background:var(--forest);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:0.08em;white-space:nowrap}
+.todo-list{display:flex;flex-direction:column;gap:8px}
+.todo-item{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--cream);border-radius:12px;border:1px solid var(--border);transition:all 0.2s}
+.todo-item.done{background:var(--forest-pale);border-color:var(--forest-muted)}
+.todo-check{width:22px;height:22px;min-width:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.todo-item.done .todo-check{background:var(--forest);border-color:var(--forest);color:#fff}
+.todo-text{flex:1;font-size:15px;font-weight:500;color:var(--ink);line-height:1.4;cursor:pointer}
+.todo-item.done .todo-text{color:var(--forest);text-decoration:line-through;text-decoration-color:var(--forest-muted)}
+.todo-del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;opacity:0.35;transition:all 0.2s;padding:2px 4px;flex-shrink:0}
+.todo-del:hover{opacity:1;color:var(--rust)}
+.todo-urgent{font-family:'DM Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;background:#F0E4C8;color:var(--hay-dark);margin-left:6px;vertical-align:middle}
+
+/* MODALS */
+.modal-lbl{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase}
+.modal-input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-family:'Jost',sans-serif;font-size:15px;color:var(--ink);background:var(--cream);outline:none;margin-bottom:4px}
+.modal-input:focus{border-color:var(--forest-muted);background:var(--warm-white)}
+.modal-secondary{padding:13px 16px;background:none;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:'Jost',sans-serif;font-size:13px;color:var(--muted)}
+.modal-overlay{position:fixed;inset:0;background:rgba(42,33,24,0.5);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-sheet{background:var(--warm-white);border-radius:20px 20px 0 0;padding:24px 20px 40px;width:100%;max-width:540px;max-height:88vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 20px}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--earth);margin-bottom:4px}
+.modal-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:20px;letter-spacing:0.08em}
+.modal-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:500}
+.modal-input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-family:'Jost',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;margin-bottom:14px}
+.modal-input:focus{border-color:var(--forest-muted);background:var(--warm-white)}
+.modal-textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-family:'Jost',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;resize:vertical;min-height:80px;margin-bottom:16px}
+.modal-textarea:focus{border-color:var(--forest-muted);background:var(--warm-white)}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.type-btn{padding:10px 6px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;font-size:12px;font-weight:600;text-align:center;transition:all 0.2s;background:var(--cream);color:var(--ink);font-family:'Jost',sans-serif}
+.type-btn.sel{border-color:var(--forest);background:var(--forest-pale);color:var(--forest)}
+.modal-actions{display:flex;gap:8px}
+.modal-save{flex:1;padding:13px;background:var(--forest);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Jost',sans-serif;font-size:15px;font-weight:600}
+.modal-secondary{padding:13px 16px;background:none;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:'Jost',sans-serif;font-size:13px;color:var(--muted)}
+.status-row{display:flex;gap:8px;margin-bottom:14px}
+.status-btn{flex:1;padding:10px 6px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;font-size:13px;font-weight:600;text-align:center;transition:all 0.2s;background:var(--cream);color:var(--ink);font-family:'Jost',sans-serif}
+.status-btn.sel{border-color:var(--forest);background:var(--forest-pale);color:var(--forest)}
+
+
+/* AWAY NOTES */
+.note-list{list-style:none}
+.note-list li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed var(--border);font-size:14px}
+.note-list li:last-child{border-bottom:none}
+.note-list .nl-day{color:var(--muted);flex-shrink:0}
+.note-list .nl-val{font-weight:500;text-align:right}
+.note-list .nl-off{color:var(--muted);font-weight:400}
+.trail-step{display:grid;grid-template-columns:30px 1fr;gap:12px;margin-bottom:22px}
+.trail-num{width:28px;height:28px;border-radius:50%;background:var(--forest);color:#fff;font-family:'DM Mono',monospace;font-size:12px;display:flex;align-items:center;justify-content:center}
+.trail-title{font-weight:600;font-size:15px;margin:3px 0 2px}
+.trail-desc{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.trail-img{width:100%;border-radius:12px;display:block}
+.code-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;letter-spacing:0.08em}
+.footer{text-align:center;padding:28px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.12em;color:var(--muted);opacity:0.5;position:relative;z-index:1}
+@media(max-width:480px){.profile-grid{grid-template-columns:1fr}.lesson-add-btns{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hub-header">
+  <div class="hub-eyebrow">Winter Garden Equestrian · Kissimmee FL</div>
+  <h1 class="hub-title">🐴 Horse <em>Hub</em></h1>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('jesper',this)">Jesper</button>
+    <button class="tab-btn" onclick="showTab('schedule',this)">Schedule</button>
+    <button class="tab-btn" onclick="showTab('shows',this)">Shows</button>
+    <button class="tab-btn" onclick="showTab('care',this)">Care</button>
+    <button class="tab-btn" onclick="showTab('todo',this)">To Do</button>
+    <button class="tab-btn" onclick="showTab('notes',this)">Away Notes</button>
+  </div>
+</div>
+
+<!-- ═══ JESPER ═══ -->
+<div class="tab-panel active" id="tab-jesper">
+  <div class="content">
+    <img class="jesper-photo" id="jesper-photo"
+      src="https://drive.google.com/thumbnail?id=1XZ5idIBwP4rSisFX0jr-Wv0IHO5hRaGT&sz=w800"
+      alt="Jesper"
+      onerror="this.style.display='none';document.getElementById('jesper-photo-fallback').style.display='flex'">
+    <div class="jesper-photo-placeholder" id="jesper-photo-fallback" style="display:none">🐴</div>
+
+    <div class="section">
+      <div class="section-label">Basic Info</div>
+      <div class="sync-status" id="profile-sync"></div>
+      <div class="profile-grid">
+        <div class="profile-field">
+          <div class="profile-field-label">Name</div>
+          <div class="profile-field-value" id="val-name">Jesper</div>
+          <input class="profile-field-input" id="inp-name" type="text" value="Jesper">
+          <button class="edit-field-btn" onclick="startEdit('name')">✏️</button>
+          <div class="field-actions" id="actions-name"><button class="field-save" onclick="saveField('name')">Save</button><button class="field-cancel" onclick="cancelEdit('name')">Cancel</button></div>
+        </div>
+        <div class="profile-field">
+          <div class="profile-field-label">Date of Birth</div>
+          <div class="profile-field-value" id="val-dob">July 14, 2018</div>
+          <input class="profile-field-input" id="inp-dob" type="text" value="July 14, 2018">
+          <button class="edit-field-btn" onclick="startEdit('dob')">✏️</button>
+          <div class="field-actions" id="actions-dob"><button class="field-save" onclick="saveField('dob')">Save</button><button class="field-cancel" onclick="cancelEdit('dob')">Cancel</button></div>
+        </div>
+        <div class="profile-field">
+          <div class="profile-field-label">Height</div>
+          <div class="profile-field-value" id="val-height">TBD</div>
+          <input class="profile-field-input" id="inp-height" type="text" value="TBD" placeholder="e.g. 15.2H">
+          <button class="edit-field-btn" onclick="startEdit('height')">✏️</button>
+          <div class="field-actions" id="actions-height"><button class="field-save" onclick="saveField('height')">Save</button><button class="field-cancel" onclick="cancelEdit('height')">Cancel</button></div>
+        </div>
+        <div class="profile-field">
+          <div class="profile-field-label">Weight</div>
+          <div class="profile-field-value" id="val-weight">TBD</div>
+          <input class="profile-field-input" id="inp-weight" type="text" value="TBD" placeholder="e.g. 1,050 lbs">
+          <button class="edit-field-btn" onclick="startEdit('weight')">✏️</button>
+          <div class="field-actions" id="actions-weight"><button class="field-save" onclick="saveField('weight')">Save</button><button class="field-cancel" onclick="cancelEdit('weight')">Cancel</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Feed & Care</div>
+      <div class="sync-status" id="feed-sync"></div>
+      <div class="card" id="feed-card"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Jesper Important Docs</div>
+      <a href="https://drive.google.com/drive/folders/16sihAe4jk6H_hUeCcd4pGOTH6aMLaGle" target="_blank" class="upload-area">
+        <div class="upload-icon">📁</div>
+        <div class="upload-text"><strong>Upload or View Documents</strong>Coggins, vet records, lease agreement and more</div>
+      </a>
+      <div class="info-box"><span>ℹ️</span><span>Files added to Google Drive are accessible to both Shariti and Darian.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCHEDULE ═══ -->
+<div class="tab-panel" id="tab-schedule">
+  <div class="sub-tab-bar">
+    <button class="sub-tab-btn active" onclick="showSubTab('calendar',this)">📅 Calendar</button>
+    <button class="sub-tab-btn" onclick="showSubTab('ridinglog',this)">📋 Riding Log</button>
+  </div>
+
+  <!-- Calendar sub-panel -->
+  <div class="sub-panel active" id="sub-calendar">
+    <div class="content">
+      <div class="section">
+        <div class="section-label">Schedule a Lesson</div>
+        <div class="lesson-add-btns">
+          <a class="lesson-add-btn laken" href="#" onclick="addLesson('Laken');return false;">
+            🟢 Lesson with Laken
+            <small>Opens Google Calendar</small>
+          </a>
+          <a class="lesson-add-btn other" href="#" onclick="addLesson('Other');return false;">
+            🔵 Other Trainer
+            <small>Opens Google Calendar</small>
+          </a>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">Horse Hub Calendar</div>
+        <div class="gcal-wrap">
+          <iframe src="https://calendar.google.com/calendar/embed?src=6fe8791bf2e598eaacf1565428e8da20ba44ccbbde40f8fd231f0412db7ce801%40group.calendar.google.com&ctz=America%2FNew_York&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=0&showCalendars=0&mode=MONTH" style="border:0" width="100%" height="520" frameborder="0" scrolling="no"></iframe>
+        </div>
+        <div class="info-box"><span>📅</span><span>All events sync to both Shariti and Darian's iPhones automatically. Add lessons, shows, vet appointments and more.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Riding Log sub-panel -->
+  <div class="sub-panel" id="sub-ridinglog">
+    <div class="content">
+      <div class="section">
+        <div class="sync-status" id="log-sync"></div>
+        <div class="card">
+          <div class="month-nav">
+            <button class="month-nav-btn" onclick="changeMonth(-1)">‹ Prev</button>
+            <div class="month-title" id="month-title"></div>
+            <button class="month-nav-btn" onclick="changeMonth(1)">Next ›</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)" id="stats-period-label">This Week</div>
+            <button onclick="toggleStatsPeriod()" id="stats-toggle" style="background:none;border:1px solid var(--border);border-radius:8px;padding:4px 12px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);transition:all 0.2s">View Month</button>
+          </div>
+          <div class="month-summary">
+            <div class="summary-stat"><span class="summary-val" id="stat-rides">0</span><div class="summary-lbl">Ride days</div></div>
+            <div class="summary-stat"><span class="summary-val" id="stat-rest">0</span><div class="summary-lbl">Rest days</div></div>
+            <div class="summary-stat"><span class="summary-val" id="stat-lessons">0</span><div class="summary-lbl">Lessons</div></div>
+          </div>
+          <div class="week-nav-row">
+            <div class="week-nav-inner" id="week-nav-inner">
+              <button class="week-nav-btn" onclick="changeWeek(-1)">‹</button>
+              <div class="week-label" id="week-label"></div>
+              <button class="week-nav-btn" onclick="changeWeek(1)">›</button>
+            </div>
+            <button class="view-toggle-btn" id="view-toggle" onclick="toggleCalView()">📅 Month</button>
+          </div>
+          <div class="week-grid" id="week-grid"></div>
+          <div class="month-grid-wrap" id="month-grid-wrap"></div>
+          <div class="log-hint">Past days: tap to log · Future days: tap to schedule</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SHOWS ═══ -->
+<div class="tab-panel" id="tab-shows">
+  <div class="content">
+    <div class="section">
+      <div class="section-label">Show Savings Tracker</div>
+      <div class="sync-status" id="show-sync"></div>
+      <div class="show-item" id="show-ocala">
+        <div class="show-item-header">
+          <div>
+            <div class="show-item-name" id="ocala-name">Schooling at Majestic Oaks</div>
+            <div class="show-item-date" id="ocala-date">August 18, 2026 · Majestic Oaks</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <div class="show-item-target"><span id="ocala-target-lbl">$290</span><small>target</small></div>
+            <div style="display:flex;gap:6px"><button onclick="openShowEdit('ocala')" class="modal-secondary" style="padding:5px 10px;font-size:12px">✏️ Edit</button><button onclick="deleteShow('ocala')" class="modal-secondary" style="padding:5px 10px;font-size:12px;color:var(--rust);border-color:var(--rust)">🗑 Delete</button></div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="ocala-bar" style="width:0%"></div></div>
+        <div class="progress-labels"><span class="progress-saved" id="ocala-saved">$0 saved</span><span id="ocala-remaining">$260 to go</span></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="show-add-btn" onclick="addToShow('ocala',50)">+ $50</button>
+          <button class="show-add-btn" onclick="addToShow('ocala',100)">+ $100</button>
+          <button class="show-add-btn" onclick="addToShowCustom('ocala')">Custom</button>
+          <button class="show-add-btn" onclick="openCompleteShow('ocala')" style="border-color:var(--hay);color:var(--hay-dark)">✓ Complete</button>
+        </div>
+      </div>
+      <div class="show-item" id="show-gohja">
+        <div class="show-item-header">
+          <div>
+            <div class="show-item-name" id="gohja-name">LTC at Sweet Dixie South</div>
+            <div class="show-item-date" id="gohja-date">Sep 18–30, 2026 · Sweet Dixie South</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <div class="show-item-target"><span id="gohja-target-lbl">$750</span><small>target</small></div>
+            <div style="display:flex;gap:6px"><button onclick="openShowEdit('gohja')" class="modal-secondary" style="padding:5px 10px;font-size:12px">✏️ Edit</button><button onclick="deleteShow('gohja')" class="modal-secondary" style="padding:5px 10px;font-size:12px;color:var(--rust);border-color:var(--rust)">🗑 Delete</button></div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="gohja-bar" style="width:0%"></div></div>
+        <div class="progress-labels"><span class="progress-saved" id="gohja-saved">$0 saved</span><span id="gohja-remaining">$650 to go</span></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="show-add-btn" onclick="addToShow('gohja',50)">+ $50</button>
+          <button class="show-add-btn" onclick="addToShow('gohja',150)">+ $150</button>
+          <button class="show-add-btn" onclick="addToShowCustom('gohja')">Custom</button>
+          <button class="show-add-btn" onclick="openCompleteShow('gohja')" style="border-color:var(--hay);color:var(--hay-dark)">✓ Complete</button>
+        </div>
+      </div>
+      <div class="info-box"><span>📋</span><span>Majestic Oaks Aug 18: $40 entry + $170 hauling + $80 trainer fee = $290 · LTC Sweet Dixie South Sep 18–30: $360 Airbnb + $23.96 shavings + $323 entries (3 classes) = $706.96 · Budget $750</span></div>
+      <button id="add-show-btn" class="show-add-btn" style="display:none;width:100%;margin-top:12px;padding:12px" onclick="openAddShow()">+ Add New Show</button>
+      <div id="show-history-wrap" style="display:none;margin-top:24px">
+        <div class="section-label">Past Shows</div>
+        <div id="show-history-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CARE ═══ -->
+<div class="tab-panel" id="tab-care">
+  <div class="content">
+    <div class="section">
+      <div class="section-label">Dewormer Schedule 🪱</div>
+      <div class="sync-status" id="deworm-sync"></div>
+      <div class="card">
+        <div class="deworm-list" id="deworm-list">
+          <div class="deworm-item" data-period="April 2026" data-due="Completed">
+            <div class="deworm-checkbox checked-box">✓</div>
+            <div class="deworm-body">
+              <div class="deworm-top">
+                <div class="deworm-label">April 2026</div>
+                <div class="deworm-date">Completed</div>
+              </div>
+              <div class="deworm-note-row">
+                <input class="deworm-note-input" type="text" placeholder="Date used · Wormer brand/type..." value="">
+              </div>
+            </div>
+          </div>
+          <div class="deworm-item" data-period="July 2026" data-due="Completed">
+            <div class="deworm-checkbox checked-box">✓</div>
+            <div class="deworm-body">
+              <div class="deworm-top">
+                <div class="deworm-label">July 2026</div>
+                <div class="deworm-date">Completed</div>
+              </div>
+              <div class="deworm-note-row">
+                <input class="deworm-note-input" type="text" placeholder="Date used · Wormer brand/type...">
+              </div>
+            </div>
+          </div>
+          <div class="deworm-item" data-period="January 2027" data-due="Due Jan 1">
+            <div class="deworm-checkbox unchecked-box"></div>
+            <div class="deworm-body">
+              <div class="deworm-top">
+                <div class="deworm-label">January 2027</div>
+                <div class="deworm-date">Due Jan 1</div>
+              </div>
+              <div class="deworm-note-row">
+                <input class="deworm-note-input" type="text" placeholder="Date used · Wormer brand/type...">
+              </div>
+            </div>
+          </div>
+          <div class="deworm-item" data-period="July 2027" data-due="Due Jul 1">
+            <div class="deworm-checkbox unchecked-box"></div>
+            <div class="deworm-body">
+              <div class="deworm-top">
+                <div class="deworm-label">July 2027</div>
+                <div class="deworm-date">Due Jul 1</div>
+              </div>
+              <div class="deworm-note-row">
+                <input class="deworm-note-input" type="text" placeholder="Date used · Wormer brand/type...">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="warn-box"><span>⚠️</span><span>Every 6 months · April ✅ · July ✅ · Next due January 2027</span></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Vet & Care Calendar</div>
+      <div class="sync-status" id="vet-sync"></div>
+      <div class="vet-list" id="vet-list"></div>
+      <button class="add-vet-btn" onclick="openVetModal()">+ Add past visit or upcoming appointment</button>
+      <div class="info-box" style="margin-top:12px"><span>ℹ️</span><span>Add past visits you know about or upcoming appointments. Both Shariti and Darian can add entries.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TO DO ═══ -->
+<div class="tab-panel" id="tab-todo">
+  <div class="content">
+    <div class="section">
+      <div class="section-label">To Do</div>
+      <div class="sync-status" id="todo-sync"></div>
+      <div class="todo-add-row">
+        <input class="todo-input" id="todo-input" type="text" placeholder="Add a task...">
+        <button class="todo-add-btn" onclick="addTodo()">+ Add</button>
+      </div>
+      <div class="todo-list" id="todo-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG MODAL (past) -->
+<div class="modal-overlay" id="logModal" onclick="if(event.target===this)closeLogModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Log Activity</div>
+    <div class="modal-sub" id="modal-date-lbl"></div>
+    <div class="modal-lbl">Activity Type</div>
+    <div class="type-grid">
+      <div class="type-btn" onclick="selectType('lesson-l')">🟢 Lesson<br><small>Laken</small></div>
+      <div class="type-btn" onclick="selectType('lesson-o')">🔵 Lesson<br><small>Other</small></div>
+      <div class="type-btn" onclick="selectType('jump')">🟡 Jump<br><small>Course</small></div>
+      <div class="type-btn" onclick="selectType('flat')">⬜ Flat<br><small>Work</small></div>
+      <div class="type-btn" onclick="selectType('grid')">🟩 Grid<br><small>Work</small></div>
+      <div class="type-btn" onclick="selectType('ground')">🔴 Ground<br><small>Work</small></div>
+      <div class="type-btn" onclick="selectType('hack')">🟤 Hack/<br><small>Trail</small></div>
+      <div class="type-btn" onclick="selectType('darian')">👤 Darian<br><small>Rode</small></div>
+      <div class="type-btn" onclick="selectType('rest')">💤 Rest/<br><small>Day Off</small></div>
+    </div>
+    <div class="modal-lbl">Notes</div>
+    <textarea class="modal-textarea" id="modal-notes" placeholder="What did you work on?"></textarea>
+    <div class="modal-actions">
+      <button class="modal-save" onclick="saveLogEntry()">Save</button>
+      <button class="modal-secondary" onclick="clearLogEntry()">Clear</button>
+      <button class="modal-secondary" onclick="closeLogModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEDULE MODAL (future) -->
+<div class="modal-overlay" id="scheduleModal" onclick="if(event.target===this)closeScheduleModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Schedule Activity</div>
+    <div class="modal-sub" id="schedule-date-lbl"></div>
+    <div class="modal-lbl">Activity Type</div>
+    <div class="type-grid">
+      <div class="type-btn sched-btn" onclick="selectSchedType('lesson-l')">🟢 Lesson<br><small>Laken</small></div>
+      <div class="type-btn sched-btn" onclick="selectSchedType('lesson-o')">🔵 Lesson<br><small>Other</small></div>
+      <div class="type-btn sched-btn" onclick="selectSchedType('jump')">🟡 Jump<br><small>Course</small></div>
+      <div class="type-btn sched-btn" onclick="selectSchedType('flat')">⬜ Flat<br><small>Work</small></div>
+      <div class="type-btn sched-btn" onclick="selectSchedType('grid')">🟩 Grid<br><small>Work</small></div>
+      <div class="type-btn sched-btn" onclick="selectSchedType('ground')">🔴 Ground<br><small>Work</small></div>
+      <div class="type-btn sched-btn" onclick="selectSchedType('hack')">🟤 Hack/<br><small>Trail</small></div>
+      <div class="type-btn sched-btn" onclick="selectSchedType('darian')">👤 Darian<br><small>Rode</small></div>
+      <div class="type-btn sched-btn" onclick="selectSchedType('rest')">💤 Rest/<br><small>Day Off</small></div>
+    </div>
+    <div class="modal-lbl">Notes (optional)</div>
+    <textarea class="modal-textarea" id="schedule-notes" placeholder="e.g. Grid work · 10am with Laken"></textarea>
+    <div class="modal-actions">
+      <button class="modal-save" onclick="saveScheduleEntry()">Save to Log</button>
+      <button class="modal-secondary" onclick="saveAndOpenGCal()">Save + Add to Calendar</button>
+      <button class="modal-secondary" onclick="closeScheduleModal()">Cancel</button>
+    </div>
+    <div class="info-box" style="margin-top:12px"><span>💡</span><span>"Save + Add to Calendar" saves to the riding log AND opens Google Calendar pre-filled.</span></div>
+  </div>
+</div>
+
+<!-- VET MODAL -->
+<div class="modal-overlay" id="vetModal" onclick="if(event.target===this)closeVetModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Visit or Appointment</div>
+    <div class="modal-lbl">Status</div>
+    <div class="status-row">
+      <button class="status-btn sel" id="status-past" onclick="setVetStatus('past')">✅ Past visit</button>
+      <button class="status-btn" id="status-future" onclick="setVetStatus('future')">📅 Upcoming</button>
+    </div>
+    <div class="modal-lbl">Date</div>
+    <input class="modal-input" id="vet-date" type="text" placeholder="e.g. Jun 15, 2026">
+    <div class="modal-lbl">Type / Title</div>
+    <input class="modal-input" id="vet-title" type="text" placeholder="e.g. Vaccines · Dental · Chiro">
+    <div class="modal-lbl">Details</div>
+    <input class="modal-input" id="vet-detail" type="text" placeholder="e.g. Dr. McCallister · EWT, West Nile">
+    <div class="modal-lbl">Cost (optional)</div>
+    <input class="modal-input" id="vet-cost" type="text" placeholder="e.g. $170">
+    <div class="modal-actions">
+      <button class="modal-save" onclick="saveVetEntry()">Add</button>
+      <button class="modal-secondary" onclick="closeVetModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON MODAL -->
+<div class="modal-overlay" id="lessonModal" onclick="if(event.target===this)closeLessonModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="lesson-modal-title">Schedule Lesson</div>
+    <div class="modal-sub" id="lesson-modal-sub"></div>
+    <div class="modal-lbl">Date & Time</div>
+    <input class="modal-input" id="lesson-date" type="text" placeholder="e.g. July 8, 2026 at 10am">
+    <div class="modal-lbl">Notes (optional)</div>
+    <input class="modal-input" id="lesson-notes" type="text" placeholder="e.g. Grid work focus">
+    <div class="modal-actions">
+      <button class="modal-save" onclick="openGCalForLesson()">Open in Google Calendar</button>
+      <button class="modal-secondary" onclick="closeLessonModal()">Cancel</button>
+    </div>
+    <div class="info-box" style="margin-top:12px"><span>💡</span><span>Opens Google Calendar pre-filled. Save it there to sync to both phones.</span></div>
+  </div>
+</div>
+
+
+<!-- SHOW EDIT MODAL -->
+<div class="modal-overlay" id="showEditModal" onclick="if(event.target===this)closeShowEdit()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Show</div>
+    <div class="modal-lbl">Show Name</div>
+    <input class="modal-input" id="show-edit-name" type="text" placeholder="e.g. GOHJA Show">
+    <div class="modal-lbl">Date & Location</div>
+    <input class="modal-input" id="show-edit-date" type="text" placeholder="e.g. November 2026 · Clarcona Horse Park">
+    <div class="modal-lbl">Savings Target ($)</div>
+    <input class="modal-input" id="show-edit-target" type="number" placeholder="e.g. 650">
+    <div class="modal-actions">
+      <button class="modal-save" onclick="saveShowEdit()">Save</button>
+      <button class="modal-secondary" onclick="closeShowEdit()">Cancel</button>
+      <button class="modal-secondary" style="color:var(--rust);border-color:var(--rust)" onclick="deleteShow(editingShow)">Delete</button>
+    </div>
+  </div>
+</div>
+<!-- COMPLETE SHOW MODAL -->
+<div class="modal-overlay" id="completeShowModal" onclick="if(event.target===this)closeCompleteShow()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Mark Show Complete</div>
+    <div class="modal-lbl" id="complete-show-name-lbl"></div>
+    <div class="modal-lbl" style="margin-top:16px">Final Bill — Actual Cost ($)</div>
+    <input class="modal-input" id="complete-actual-cost" type="number" placeholder="e.g. 310.00">
+    <div class="modal-lbl" style="margin-top:12px">Notes (optional)</div>
+    <input class="modal-input" id="complete-notes" type="text" placeholder="e.g. placed 3rd, great experience">
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="modal-save" onclick="saveCompleteShow()">Save & Archive</button>
+      <button class="modal-secondary" onclick="closeCompleteShow()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD NEW SHOW MODAL -->
+<div class="modal-overlay" id="addShowModal" onclick="if(event.target===this)closeAddShow()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add New Show</div>
+    <div class="modal-lbl">Show Name</div>
+    <input class="modal-input" id="new-show-name" type="text" placeholder="e.g. GOHJA Fall Show">
+    <div class="modal-lbl" style="margin-top:12px">Date & Location</div>
+    <input class="modal-input" id="new-show-date" type="text" placeholder="e.g. November 2026 · Clarcona Horse Park">
+    <div class="modal-lbl" style="margin-top:12px">Savings Target ($)</div>
+    <input class="modal-input" id="new-show-target" type="number" placeholder="e.g. 650">
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="modal-save" onclick="saveNewShow()">Add Show</button>
+      <button class="modal-secondary" onclick="closeAddShow()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ AWAY NOTES ═══ -->
+<div class="tab-panel" id="tab-notes">
+  <div class="content">
+    <div class="section">
+      <div class="section-label">Riding Schedule · Dec 26 – Jan 2</div>
+      <div class="card"><ul class="note-list"><li><span class="nl-day">Sat Dec 26</span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Sun Dec 27</span><span class="nl-val">Transitions and lateral work</span></li><li><span class="nl-day">Mon Dec 28</span><span class="nl-val">Trot intervals</span></li><li><span class="nl-day">Tue Dec 29</span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Wed Dec 30</span><span class="nl-val">Jump</span></li><li><span class="nl-day">Thu Dec 31</span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Fri Jan 1</span><span class="nl-val">Hack or trail ride</span></li><li><span class="nl-day">Sat Jan 2</span><span class="nl-val">Optional, poles or groundwork</span></li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Trail Directions</div>
+      <div class="card"><div class="trail-step"><div class="trail-num">1</div><div><div class="trail-title">Go through the gate by the arena</div><div class="trail-desc">Head down this path to the gate by the arena.</div><img class="trail-img" src="trail1.jpg" alt="Go through the gate by the arena" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">2</div><div><div class="trail-title">Gate code: 1914</div><div class="trail-desc">Lock the gate behind you.</div><img class="trail-img" src="trail2.jpg" alt="Gate code: 1914" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">3</div><div><div class="trail-title">Turn left and ride to the dead end</div><div class="trail-desc">Follow the road all the way down to the gate at the end.</div><img class="trail-img" src="trail3.jpg" alt="Turn left and ride to the dead end" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">4</div><div><div class="trail-title">Go through the opening on the right</div><div class="trail-desc">At the dead end, it's the walk-through opening on your right.</div><img class="trail-img" src="trail4.jpg" alt="Go through the opening on the right" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">5</div><div><div class="trail-title">Follow the path to the next opening</div><div class="trail-desc">Stay on this sandy path along the fence.</div><img class="trail-img" src="trail5.jpg" alt="Follow the path to the next opening" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">6</div><div><div class="trail-title">Go through the second opening</div><div class="trail-desc">This one has the warning sign on it.</div><img class="trail-img" src="trail6.jpg" alt="Go through the second opening" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">7</div><div><div class="trail-title">Turn right and follow the fence line</div><div class="trail-desc">The trail is a big rectangle. You can cut across to make it half as long at a few points.</div><img class="trail-img" src="trail7.jpg" alt="Turn right and follow the fence line" loading="lazy"></div></div></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Salt</div>
+      <div class="card">
+        <div style="font-size:14px;margin-bottom:12px">When the salt arrives, put it in Jesper's container in the feed room.</div>
+        <img class="trail-img" src="salt.jpg" alt="Jesper's container in the feed room" loading="lazy">
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Codes</div>
+      <div class="card"><ul class="note-list">
+        <li><span class="nl-day">Trail gate (by the arena)</span><span class="code-val">1914</span></li>
+        <li><span class="nl-day">Wagon</span><span class="code-val">5588</span></li>
+        <li><span class="nl-day">Tack room door</span><span class="code-val">4951</span></li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Horse Hub · Jesper 🐴 · Winter Garden Equestrian · 2026</div>
+
+<script>
+const SB_URL='https://kfxqqjydkaykebbwlbbh.supabase.co';
+const SB_KEY='sb_publishable_roBhQRgwLnnr-n9x2hZpbw_S9JJ_mI3';
+const GCAL_ID='6fe8791bf2e598eaacf1565428e8da20ba44ccbbde40f8fd231f0412db7ce801@group.calendar.google.com';
+const today=new Date();today.setHours(0,0,0,0);
+
+async function sbGet(k){try{const r=await fetch(`${SB_URL}/rest/v1/user_data?key=eq.${encodeURIComponent(k)}&select=value`,{headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}});const d=await r.json();return d&&d[0]?JSON.parse(d[0].value):null;}catch(e){return null;}}
+async function sbSet(k,v){try{const r=await fetch(`${SB_URL}/rest/v1/user_data`,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({key:k,value:JSON.stringify(v)})});return r.ok;}catch(e){return false;}}
+function syncMsg(id,msg='✓ Saved'){const el=document.getElementById(id);if(el){el.textContent=msg;setTimeout(()=>el.textContent='',2500);}}
+
+// TABS
+function showTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+function showSubTab(name,btn){
+  document.querySelectorAll('.sub-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sub-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sub-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// PROFILE
+let profileData={name:'Jesper',dob:'July 14, 2018',height:'TBD',weight:'TBD'};
+async function loadProfile(){
+  const s=await sbGet('jesper_profile');if(s)profileData={...profileData,...s};
+  ['name','dob','height','weight'].forEach(f=>{
+    document.getElementById('val-'+f).textContent=profileData[f]||'TBD';
+    document.getElementById('inp-'+f).value=profileData[f]||'';
+  });
+}
+function startEdit(f){
+  if(!confirm('Edit '+f+'?'))return;
+  document.getElementById('val-'+f).style.display='none';
+  document.getElementById('inp-'+f).classList.add('show');
+  document.getElementById('actions-'+f).classList.add('show');
+  document.getElementById('inp-'+f).focus();
+}
+async function saveField(f){
+  const v=document.getElementById('inp-'+f).value.trim();if(!v)return;
+  profileData[f]=v;document.getElementById('val-'+f).textContent=v;
+  cancelEdit(f);await sbSet('jesper_profile',profileData);syncMsg('profile-sync');
+}
+function cancelEdit(f){
+  document.getElementById('val-'+f).style.display='';
+  document.getElementById('inp-'+f).classList.remove('show');
+  document.getElementById('actions-'+f).classList.remove('show');
+  document.getElementById('inp-'+f).value=profileData[f]||'';
+}
+
+// FEED
+let feedData=[
+  {label:'Primary feed',value:'Purina Strategy GX'},
+  {label:'Amount',value:'1 full scoop × twice daily (~6 lbs/day)'},
+  {label:'Hay',value:'2 flakes Timothy AM/PM'},
+  {label:'Supplements',value:'TBD — pending nutritionist consult'},
+  {label:'Farrier',value:'Every 5 weeks · $50'},
+  {label:'Breed',value:'Mustang'},
+  {label:'Location',value:'Winter Garden Equestrian'},
+];
+function renderFeed(){
+  const card=document.getElementById('feed-card');card.innerHTML='';
+  feedData.forEach((item,i)=>{
+    const line=document.createElement('div');line.className='feed-line';
+    line.innerHTML=`<span class="feed-lbl">${item.label}</span><div class="feed-val-wrap"><div style="display:flex;align-items:center;gap:4px"><span class="feed-val" id="fval-${i}">${item.value}</span><button class="feed-edit-btn" onclick="startFeedEdit(${i})">✏️</button></div><input class="feed-input" id="finp-${i}" type="text" value="${item.value}"><div class="feed-actions" id="factions-${i}"><button class="feed-save" onclick="saveFeed(${i})">Save</button><button class="feed-cancel" onclick="cancelFeed(${i})">Cancel</button></div></div>`;
+    card.appendChild(line);
+  });
+}
+function startFeedEdit(i){if(!confirm('Edit this field?'))return;document.getElementById('fval-'+i).style.display='none';document.getElementById('finp-'+i).classList.add('show');document.getElementById('factions-'+i).classList.add('show');document.getElementById('finp-'+i).focus();}
+async function saveFeed(i){const v=document.getElementById('finp-'+i).value.trim();if(!v)return;feedData[i].value=v;renderFeed();await sbSet('jesper_feed',feedData);syncMsg('feed-sync');}
+function cancelFeed(i){document.getElementById('fval-'+i).style.display='';document.getElementById('finp-'+i).classList.remove('show');document.getElementById('factions-'+i).classList.remove('show');document.getElementById('finp-'+i).value=feedData[i].value;}
+async function loadFeed(){const s=await sbGet('jesper_feed');if(s&&Array.isArray(s))feedData=s;renderFeed();}
+
+// RIDING LOG
+let logData={};
+let currentYear=today.getFullYear();let currentMonth=today.getMonth();let currentWeekStart=null;let calView='week';
+const TYPES={
+  'lesson-l':{pill:'pill-lesson-l',short:'Laken',label:'Lesson · Laken'},
+  'lesson-o':{pill:'pill-lesson-o',short:'Other',label:'Lesson · Other Trainer'},
+  'jump':{pill:'pill-jump',short:'Jump',label:'Jump Course'},
+  'flat':{pill:'pill-flat',short:'Flat',label:'Flatwork'},
+  'grid':{pill:'pill-grid',short:'Grid',label:'Grid Work'},
+  'ground':{pill:'pill-ground',short:'Ground',label:'Groundwork'},
+  'hack':{pill:'pill-hack',short:'Hack',label:'Hack/Trail'},
+  'darian':{pill:'pill-darian',short:'Darian',label:'Darian Rode'},
+  'rest':{pill:'pill-rest',short:'Rest',label:'Rest Day'},
+};
+function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function getWeekStart(date){const d=new Date(date);const day=d.getDay();const diff=d.getDate()-day+(day===0?-6:1);d.setDate(diff);return d;}
+function initWeek(){currentWeekStart=getWeekStart(today);}
+
+function renderCalendar(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('month-title').textContent=months[currentMonth]+' '+currentYear;
+  const ws=new Date(currentWeekStart);const we=new Date(ws);we.setDate(we.getDate()+6);
+  document.getElementById('week-label').textContent=`${months[ws.getMonth()].slice(0,3)} ${ws.getDate()} – ${months[we.getMonth()].slice(0,3)} ${we.getDate()}`;
+  const grid=document.getElementById('week-grid');grid.innerHTML='';
+  const dows=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  for(let i=0;i<7;i++){
+    const cd=new Date(currentWeekStart);cd.setDate(cd.getDate()+i);cd.setHours(0,0,0,0);
+    const key=dateKey(cd.getFullYear(),cd.getMonth(),cd.getDate());
+    const entry=logData[key];
+    const isToday=cd.getTime()===today.getTime();
+    const isFuture=cd>today;
+    const isScheduled=isFuture&&entry&&entry.type;
+    const cell=document.createElement('div');
+    let cls='day-cell'+(isToday?' today':'')+(isFuture&&!isScheduled?' future-empty no-interact':'')+(isScheduled?' scheduled':'');
+    cell.className=cls;
+    if(!isFuture||isScheduled) cell.onclick=()=>isFuture?openScheduleModal(cd):openLogModal(cd);
+    else if(isFuture) cell.onclick=()=>openScheduleModal(cd),cell.classList.remove('no-interact');
+    let pill='<div class="pill-rest">· · ·</div>';let note='';
+    if(entry&&entry.type){
+      const t=TYPES[entry.type];
+      const pillClass=t.pill+(isFuture?' pill-future':'');
+      pill=`<div class="day-type-pill ${pillClass}">${isFuture?'📅 ':''} ${t.short}</div>`;
+      if(entry.notes)note=`<div class="day-note-preview">${entry.notes}</div>`;
+    }
+    cell.innerHTML=`<div class="day-header"><div class="day-dow">${dows[i]}</div><div class="day-num">${cd.getDate()}</div></div>${pill}${note}`;
+    grid.appendChild(cell);
+  }
+  updateMonthStats();if(calView==='month')renderMonthGrid();
+}
+
+let statsPeriod='week';
+function toggleStatsPeriod(){
+  statsPeriod=statsPeriod==='week'?'month':'week';
+  const btn=document.getElementById('stats-toggle');
+  const lbl=document.getElementById('stats-period-label');
+  if(statsPeriod==='month'){btn.textContent='View Week';lbl.textContent='This Month';}
+  else{btn.textContent='View Month';lbl.textContent='This Week';}
+  updateMonthStats();
+}
+function updateMonthStats(){
+  let rides=0,lessons=0,elapsed=0;
+  if(statsPeriod==='week'){
+    for(let i=0;i<7;i++){
+      const cd=new Date(currentWeekStart);cd.setDate(cd.getDate()+i);cd.setHours(0,0,0,0);
+      if(cd>today)continue;
+      elapsed++;
+      const key=dateKey(cd.getFullYear(),cd.getMonth(),cd.getDate());
+      const entry=logData[key];
+      if(entry&&entry.type&&entry.type!=='rest'){rides++;if(entry.type==='lesson-l'||entry.type==='lesson-o')lessons++;}
+    }
+  } else {
+    const dim=new Date(currentYear,currentMonth+1,0).getDate();
+    for(let d=1;d<=dim;d++){
+      const cd=new Date(currentYear,currentMonth,d);cd.setHours(0,0,0,0);
+      if(cd>today)continue;
+      elapsed++;
+      const key=dateKey(currentYear,currentMonth,d);
+      const entry=logData[key];
+      if(entry&&entry.type&&entry.type!=='rest'){rides++;if(entry.type==='lesson-l'||entry.type==='lesson-o')lessons++;}
+    }
+  }
+  document.getElementById('stat-rides').textContent=rides;
+  document.getElementById('stat-rest').textContent=Math.max(elapsed-rides,0);
+  document.getElementById('stat-lessons').textContent=lessons;
+}
+
+function toggleCalView(){
+  calView=calView==='week'?'month':'week';
+  const btn=document.getElementById('view-toggle');
+  const inner=document.getElementById('week-nav-inner');
+  const wg=document.getElementById('week-grid');
+  const mg=document.getElementById('month-grid-wrap');
+  if(calView==='month'){btn.textContent='📋 Week';inner.style.display='none';wg.style.display='none';mg.style.display='block';renderMonthGrid();}
+  else{btn.textContent='📅 Month';inner.style.display='flex';wg.style.display='grid';mg.style.display='none';}
+}
+
+function renderMonthGrid(){
+  const wrap=document.getElementById('month-grid-wrap');wrap.innerHTML='';
+  const dows=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const dr=document.createElement('div');dr.className='month-dow-row';
+  dows.forEach(d=>{const h=document.createElement('div');h.className='month-dow-hdr';h.textContent=d;dr.appendChild(h);});
+  wrap.appendChild(dr);
+  const grid=document.createElement('div');grid.className='month-cal-grid';
+  const first=new Date(currentYear,currentMonth,1);
+  const last=new Date(currentYear,currentMonth+1,0);
+  let sd=first.getDay();sd=sd===0?6:sd-1;
+  for(let i=0;i<sd;i++){const c=document.createElement('div');c.className='month-day-cell other-month';grid.appendChild(c);}
+  for(let d=1;d<=last.getDate();d++){
+    const cd=new Date(currentYear,currentMonth,d);cd.setHours(0,0,0,0);
+    const key=dateKey(currentYear,currentMonth,d);const entry=logData[key];
+    const isToday=cd.getTime()===today.getTime();
+    const isFuture=cd>today;
+    const isScheduled=isFuture&&entry&&entry.type;
+    const cell=document.createElement('div');
+    let cls='month-day-cell'+(isToday?' today':'')+(isFuture&&!isScheduled?' future-empty no-interact':'')+(isScheduled?' scheduled':'');
+    cell.className=cls;
+    if(!isFuture||isScheduled)cell.onclick=()=>isFuture?openScheduleModal(cd):openLogModal(cd);
+    else if(isFuture)cell.onclick=()=>openScheduleModal(cd);
+    let pill='';
+    if(entry&&entry.type&&entry.type!=='rest'){
+      const t=TYPES[entry.type];
+      pill=`<div class="month-day-pill ${t.pill}${isFuture?' pill-future':''}">${t.short}</div>`;
+    }
+    cell.innerHTML=`<div class="month-day-num">${d}</div>${pill}`;
+    grid.appendChild(cell);
+  }
+  const total=sd+last.getDate();const rem=total%7;
+  if(rem!==0)for(let i=0;i<7-rem;i++){const c=document.createElement('div');c.className='month-day-cell other-month';grid.appendChild(c);}
+  wrap.appendChild(grid);
+}
+
+function changeMonth(dir){currentMonth+=dir;if(currentMonth>11){currentMonth=0;currentYear++;}if(currentMonth<0){currentMonth=11;currentYear--;}currentWeekStart=getWeekStart(new Date(currentYear,currentMonth,1));renderCalendar();}
+function changeWeek(dir){const ws=new Date(currentWeekStart);ws.setDate(ws.getDate()+(dir*7));currentWeekStart=ws;const mid=new Date(ws);mid.setDate(mid.getDate()+3);currentMonth=mid.getMonth();currentYear=mid.getFullYear();renderCalendar();}
+
+// LOG MODAL (past)
+let modalDate=null;let selectedType=null;
+function openLogModal(date){
+  modalDate=date;selectedType=null;
+  const key=dateKey(date.getFullYear(),date.getMonth(),date.getDate());
+  const entry=logData[key];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('modal-date-lbl').textContent=`${days[date.getDay()]}, ${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+  document.getElementById('modal-notes').value=entry?entry.notes||'':'';
+  document.querySelectorAll('#logModal .type-btn').forEach(b=>b.classList.remove('sel'));
+  if(entry&&entry.type){selectedType=entry.type;const types=['lesson-l','lesson-o','jump','flat','grid','ground','hack','darian','rest'];document.querySelectorAll('#logModal .type-btn').forEach((b,i)=>{if(types[i]===entry.type)b.classList.add('sel');});}
+  document.getElementById('logModal').classList.add('open');
+}
+function closeLogModal(){document.getElementById('logModal').classList.remove('open');}
+function selectType(type){selectedType=type;const types=['lesson-l','lesson-o','jump','flat','grid','ground','hack','darian','rest'];document.querySelectorAll('#logModal .type-btn').forEach((b,i)=>{b.classList.toggle('sel',types[i]===type);});}
+async function saveLogEntry(){
+  if(!modalDate||!selectedType)return;
+  const key=dateKey(modalDate.getFullYear(),modalDate.getMonth(),modalDate.getDate());
+  logData[key]={type:selectedType,notes:document.getElementById('modal-notes').value.trim(),future:false};
+  closeLogModal();renderCalendar();await sbSet('riding_log',logData);syncMsg('log-sync');
+}
+async function clearLogEntry(){
+  if(!modalDate)return;
+  const key=dateKey(modalDate.getFullYear(),modalDate.getMonth(),modalDate.getDate());
+  delete logData[key];closeLogModal();renderCalendar();await sbSet('riding_log',logData);
+}
+
+// SCHEDULE MODAL (future)
+let scheduleDate=null;let selectedSchedType=null;
+function openScheduleModal(date){
+  scheduleDate=date;selectedSchedType=null;
+  const key=dateKey(date.getFullYear(),date.getMonth(),date.getDate());
+  const entry=logData[key];
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('schedule-date-lbl').textContent=`${days[date.getDay()]}, ${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+  document.getElementById('schedule-notes').value=entry?entry.notes||'':'';
+  document.querySelectorAll('.sched-btn').forEach(b=>b.classList.remove('sel'));
+  if(entry&&entry.type){selectedSchedType=entry.type;const types=['lesson-l','lesson-b','jump','flat','grid','ground','hack','darian','rest'];document.querySelectorAll('.sched-btn').forEach((b,i)=>{if(types[i]===entry.type)b.classList.add('sel');});}
+  document.getElementById('scheduleModal').classList.add('open');
+}
+function closeScheduleModal(){document.getElementById('scheduleModal').classList.remove('open');}
+function selectSchedType(type){selectedSchedType=type;const types=['lesson-l','lesson-o','jump','flat','grid','ground','hack','darian','rest'];document.querySelectorAll('.sched-btn').forEach((b,i)=>{b.classList.toggle('sel',types[i]===type);});}
+async function saveScheduleEntry(){
+  if(!scheduleDate||!selectedSchedType)return;
+  const key=dateKey(scheduleDate.getFullYear(),scheduleDate.getMonth(),scheduleDate.getDate());
+  logData[key]={type:selectedSchedType,notes:document.getElementById('schedule-notes').value.trim(),future:true};
+  closeScheduleModal();renderCalendar();await sbSet('riding_log',logData);syncMsg('log-sync');
+}
+async function saveAndOpenGCal(){
+  if(!scheduleDate||!selectedSchedType)return;
+  await saveScheduleEntry();
+  const t=TYPES[selectedSchedType];
+  const dateStr=scheduleDate.toISOString().split('T')[0].replace(/-/g,'');
+  const title=encodeURIComponent(`${t.label} · Jesper`);
+  const notes=document.getElementById('schedule-notes').value.trim();
+  const details=encodeURIComponent(`Horse: Jesper\nWinter Garden Equestrian${notes?'\nNotes: '+notes:''}`);
+  const url=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dateStr}/${dateStr}&details=${details}&location=${encodeURIComponent('Winter Garden Equestrian, Kissimmee FL')}&src=${encodeURIComponent(GCAL_ID)}`;
+  window.open(url,'_blank');
+}
+
+async function loadLog(){
+  const s=await sbGet('riding_log');if(s)logData=s;
+  if(!logData['2026-07-01'])logData['2026-07-01']={type:'lesson-l',notes:'Two jump courses'};
+  if(!logData['2026-07-04'])logData['2026-07-04']={type:'lesson-l',notes:'Grid work'};
+  renderCalendar();
+}
+
+// LESSON MODAL (from calendar tab)
+let currentLessonTrainer='';
+function addLesson(trainer){
+  currentLessonTrainer=trainer;
+  document.getElementById('lesson-modal-title').textContent=`Lesson with ${trainer}`;
+  document.getElementById('lesson-modal-sub').textContent=trainer==='Other'?'Add trainer name in notes':'Winter Garden Equestrian';
+  document.getElementById('lesson-date').value='';
+  document.getElementById('lesson-notes').value='';
+  document.getElementById('lessonModal').classList.add('open');
+}
+function closeLessonModal(){document.getElementById('lessonModal').classList.remove('open');}
+function openGCalForLesson(){
+  const trainer=currentLessonTrainer;
+  const notes=document.getElementById('lesson-notes').value.trim();
+  const title=encodeURIComponent(`Lesson with ${trainer} · Jesper`);
+  const details=encodeURIComponent(`Trainer: ${trainer}\nHorse: Jesper\nLocation: Winter Garden Equestrian${notes?'\nNotes: '+notes:''}`);
+  const url=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${encodeURIComponent('Winter Garden Equestrian, Kissimmee FL')}&src=${encodeURIComponent(GCAL_ID)}`;
+  window.open(url,'_blank');closeLessonModal();
+}
+
+
+// SHOW EDIT
+let editingShow = null;
+let showMeta = {
+  ocala: {name:'Ocala Schooling Trip', date:'August 2026 · Majestic Oaks', target:260},
+  gohja: {name:'GOHJA Show', date:'November 2026 · Clarcona Horse Park, Apopka', target:650}
+};
+async function loadShowMeta(){
+  const s = await sbGet('show_meta');
+  if(s) showMeta = {...showMeta, ...s};
+  applyShowMeta();
+}
+function applyShowMeta(){
+  ['ocala','gohja'].forEach(k=>{
+    const m = showMeta[k];
+    showTargets[k] = m.target;
+    const card = document.getElementById('show-'+k);
+    if(card) card.style.display = m.name ? '' : 'none';
+    document.getElementById(k+'-name').textContent = m.name;
+    document.getElementById(k+'-date').textContent = m.date;
+    document.getElementById(k+'-target-lbl').textContent = '$'+m.target;
+  });
+  updateShowUI();
+  const addBtn = document.getElementById('add-show-btn');
+  if(addBtn) addBtn.style.display = (!showMeta.ocala.name || !showMeta.gohja.name) ? 'block' : 'none';
+}
+async function persistShows(keys){
+  let ok = true;
+  for(const k of keys){
+    const v = k==='show_meta'?showMeta : k==='show_savings'?showData : showHistory;
+    if(!(await sbSet(k,v))) ok = false;
+  }
+  syncMsg('show-sync', ok ? '✓ Saved' : '⚠ NOT saved — check Supabase connection');
+}
+async function deleteShow(key){
+  if(!key) return;
+  const nm = showMeta[key] && showMeta[key].name || 'this show';
+  if(!confirm('Delete "'+nm+'"? This removes it and its savings.')) return;
+  showData[key] = 0;
+  showMeta[key] = {name:'', date:'', target:0};
+  closeShowEdit();
+  applyShowMeta();
+  await persistShows(['show_meta','show_savings']);
+}
+async function deleteHistory(i){
+  if(!confirm('Delete this past show?')) return;
+  showHistory.splice(i,1);
+  renderShowHistory();
+  await persistShows(['show_history']);
+}
+function openShowEdit(key){
+  editingShow = key;
+  const m = showMeta[key];
+  document.getElementById('show-edit-name').value = m.name;
+  document.getElementById('show-edit-date').value = m.date;
+  document.getElementById('show-edit-target').value = m.target;
+  document.getElementById('showEditModal').classList.add('open');
+}
+function closeShowEdit(){ document.getElementById('showEditModal').classList.remove('open'); }
+async function saveShowEdit(){
+  if(!editingShow) return;
+  const name = document.getElementById('show-edit-name').value.trim();
+  const date = document.getElementById('show-edit-date').value.trim();
+  const target = parseFloat(document.getElementById('show-edit-target').value);
+  if(!name || isNaN(target)) return;
+  showMeta[editingShow] = {name, date, target};
+  applyShowMeta();
+  closeShowEdit();
+  await persistShows(['show_meta']);
+}
+
+// SHOW HISTORY
+let showHistory = [];
+let completingShow = null;
+
+function openCompleteShow(key){
+  completingShow = key;
+  const name = showMeta[key] ? showMeta[key].name : (key==='ocala'?'Schooling at Majestic Oaks':'LTC at Sweet Dixie South');
+  document.getElementById('complete-show-name-lbl').textContent = name;
+  document.getElementById('complete-actual-cost').value = '';
+  document.getElementById('complete-notes').value = '';
+  document.getElementById('completeShowModal').classList.add('open');
+}
+function closeCompleteShow(){ document.getElementById('completeShowModal').classList.remove('open'); }
+
+async function saveCompleteShow(){
+  if(!completingShow) return;
+  const actual = parseFloat(document.getElementById('complete-actual-cost').value);
+  if(isNaN(actual)) return;
+  const notes = document.getElementById('complete-notes').value.trim();
+  const key = completingShow;
+  const meta = showMeta[key] || {};
+  const saved = showData[key] || 0;
+  const target = showTargets[key] || 0;
+  const diff = actual - saved;
+
+  showHistory.push({
+    name: meta.name || (key==='ocala'?'Schooling at Majestic Oaks':'LTC at Sweet Dixie South'),
+    date: meta.date || '',
+    target,
+    saved,
+    actual,
+    diff,
+    notes,
+    completedOn: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  });
+
+  // Reset current show slot
+  showData[key] = 0;
+  showTargets[key] = 0;
+  showMeta[key] = {name:'', date:'', target:0};
+
+  // Hide the show item card
+  const card = document.getElementById('show-'+key);
+  if(card) card.style.display='none';
+
+  closeCompleteShow();
+  renderShowHistory();
+  checkAllShowsComplete();
+  await persistShows(['show_history','show_savings','show_meta']);
+}
+
+function renderShowHistory(){
+  const list = document.getElementById('show-history-list');
+  const wrap = document.getElementById('show-history-wrap');
+  if(!showHistory.length){ wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  list.innerHTML = '';
+  showHistory.map((h,i)=>({h,i})).reverse().forEach(({h,i}) => {
+    const over = h.diff > 0;
+    const exact = h.diff === 0;
+    const diffLabel = exact ? '✓ Exactly on budget' : over ? `$${h.diff.toFixed(0)} over budget` : `$${Math.abs(h.diff).toFixed(0)} under budget`;
+    const diffColor = exact ? 'var(--forest)' : over ? 'var(--rust)' : 'var(--forest)';
+    const card = document.createElement('div');
+    card.style.cssText='background:var(--warm-white);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px var(--shadow)';
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--earth)">${h.name}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px">${h.date}</div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-align:right">Completed<br>${h.completedOn}<br><button onclick="deleteHistory(${i})" class="modal-secondary" style="margin-top:6px;padding:4px 8px;font-size:11px;color:var(--rust);border-color:var(--rust)">🗑 Delete</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:${h.notes?'12px':'0'}">
+        <div style="background:var(--cream);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--forest)">$${h.saved.toFixed(0)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Saved</div>
+        </div>
+        <div style="background:var(--cream);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--earth)">$${h.actual.toFixed(0)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Actual</div>
+        </div>
+        <div style="background:var(--cream);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:${diffColor}">${over?'+':''}$${Math.abs(h.diff).toFixed(0)}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">${over?'Over':'Under'}</div>
+        </div>
+      </div>
+      ${h.notes?`<div style="font-size:13px;color:var(--muted);font-style:italic;border-top:1px dashed var(--border);padding-top:10px">${h.notes}</div>`:''}
+    `;
+    list.appendChild(card);
+  });
+}
+
+function checkAllShowsComplete(){
+  const ocalaHidden = document.getElementById('show-ocala')?.style.display==='none';
+  const gohjaHidden = document.getElementById('show-gohja')?.style.display==='none';
+  const addBtn = document.getElementById('add-show-btn');
+  if((ocalaHidden || !document.getElementById('show-ocala')) && (gohjaHidden || !document.getElementById('show-gohja'))){
+    if(addBtn) addBtn.style.display='block';
+  }
+  if(ocalaHidden) if(addBtn) addBtn.style.display='block';
+  if(gohjaHidden) if(addBtn) addBtn.style.display='block';
+}
+
+async function loadShowHistory(){
+  const h = await sbGet('show_history');
+  if(h && Array.isArray(h)) showHistory = h;
+  renderShowHistory();
+}
+
+// ADD NEW SHOW
+function openAddShow(){
+  document.getElementById('new-show-name').value='';
+  document.getElementById('new-show-date').value='';
+  document.getElementById('new-show-target').value='';
+  document.getElementById('addShowModal').classList.add('open');
+}
+function closeAddShow(){ document.getElementById('addShowModal').classList.remove('open'); }
+async function saveNewShow(){
+  const name = document.getElementById('new-show-name').value.trim();
+  const date = document.getElementById('new-show-date').value.trim();
+  const target = parseFloat(document.getElementById('new-show-target').value);
+  if(!name || isNaN(target)) return;
+
+  // Find which slot is empty and reuse it, or use the hidden one
+  let slot = null;
+  const ocala = document.getElementById('show-ocala');
+  const gohja = document.getElementById('show-gohja');
+  if(ocala && ocala.style.display==='none') slot='ocala';
+  else if(gohja && gohja.style.display==='none') slot='gohja';
+  if(!slot){ closeAddShow(); return; }
+
+  showMeta[slot] = {name, date, target};
+  showData[slot] = 0;
+  showTargets[slot] = target;
+  applyShowMeta();
+
+  const card = document.getElementById('show-'+slot);
+  if(card) card.style.display='';
+
+  const addBtn = document.getElementById('add-show-btn');
+  if(addBtn) addBtn.style.display='none';
+
+  closeAddShow();
+  await persistShows(['show_meta','show_savings']);
+}
+
+// SHOW SAVINGS
+const showData={ocala:0,gohja:150};const showTargets={ocala:290,gohja:750};
+function updateShowUI(){['ocala','gohja'].forEach(k=>{const s=showData[k];const t=showTargets[k];const pct=t>0?Math.min((s/t)*100,100):0;document.getElementById(k+'-bar').style.width=pct+'%';document.getElementById(k+'-saved').textContent='$'+s.toFixed(0)+' saved';const r=Math.max(t-s,0);document.getElementById(k+'-remaining').textContent=r>0?'$'+r.toFixed(0)+' to go':'✅ Fully funded!';});}
+async function loadShowSavings(){const s=await sbGet('show_savings');if(s){showData.ocala=s.ocala??0;showData.gohja=s.gohja??150;}await loadShowMeta();updateShowUI();}
+async function saveShowSavings(){await persistShows(['show_savings']);}
+function addToShow(k,a){showData[k]=Math.min(showData[k]+a,showTargets[k]);updateShowUI();saveShowSavings();}
+function addToShowCustom(k){const a=parseFloat(prompt('Add custom amount:'));if(!isNaN(a)&&a>0){showData[k]=Math.min(showData[k]+a,showTargets[k]);updateShowUI();saveShowSavings();}}
+
+// DEWORMER
+async function loadDeworm(){
+  const s=await sbGet('jesper_deworm');
+  if(s&&Array.isArray(s)){
+    const items=document.querySelectorAll('.deworm-item');
+    items.forEach((item,i)=>{
+      if(!s[i]) return;
+      if(s[i].checked){
+        item.classList.add('checked');
+        const box=item.querySelector('.deworm-checkbox');
+        box.classList.remove('unchecked-box');
+        box.classList.add('checked-box');
+        box.textContent='✓';
+      }
+      if(s[i].note) item.querySelector('.deworm-note-input').value=s[i].note;
+    });
+  }
+}
+async function saveDeworm(){
+  const items=document.querySelectorAll('.deworm-item');
+  const state=Array.from(items).map(item=>({
+    checked:item.classList.contains('checked'),
+    note:item.querySelector('.deworm-note-input').value.trim()
+  }));
+  await sbSet('jesper_deworm',state);
+  syncMsg('deworm-sync');
+}
+function toggleDewormItem(box){
+  const item=box.closest('.deworm-item');
+  item.classList.toggle('checked');
+  if(item.classList.contains('checked')){
+    box.classList.remove('unchecked-box');
+    box.classList.add('checked-box');
+    box.textContent='✓';
+  } else {
+    box.classList.remove('checked-box');
+    box.classList.add('unchecked-box');
+    box.textContent='';
+  }
+  saveDeworm();
+}
+
+// VET
+let vetEntries=[];let vetStatus='past';
+function setVetStatus(s){vetStatus=s;document.getElementById('status-past').classList.toggle('sel',s==='past');document.getElementById('status-future').classList.toggle('sel',s==='future');}
+function renderVetList(){
+  const list=document.getElementById('vet-list');list.innerHTML='';
+  if(vetEntries.length===0){list.innerHTML='<div style="font-size:13px;color:var(--muted);font-style:italic;padding:8px 0">No visits logged yet. Add past visits or upcoming appointments.</div>';return;}
+  const sorted=[...vetEntries].sort((a,b)=>{const da=new Date(a.date||'1900');const db=new Date(b.date||'1900');return db-da;});
+  sorted.forEach((entry)=>{
+    const origIdx=vetEntries.indexOf(entry);
+    const isPast=entry.status==='past'||entry.completed;
+    const el=document.createElement('div');
+    el.className='vet-item'+(isPast?' past-item':'')+(entry.completed?' done-item':'');
+    el.innerHTML=`<div class="vet-date-lbl">${entry.date||'TBD'}</div><div class="vet-divider"></div><div class="vet-content"><div class="vet-title">${entry.title}</div><div class="vet-detail">${entry.detail||''}</div></div><div class="vet-right"><div class="vet-cost">${entry.cost||''}</div>${!isPast?`<button class="vet-done-btn" onclick="markVetDone(${origIdx})">Mark done</button>`:''}<button class="vet-del-btn" onclick="deleteVet(${origIdx})">×</button></div>`;
+    list.appendChild(el);
+  });
+}
+function openVetModal(){['vet-date','vet-title','vet-detail','vet-cost'].forEach(id=>document.getElementById(id).value='');setVetStatus('past');document.getElementById('vetModal').classList.add('open');}
+function closeVetModal(){document.getElementById('vetModal').classList.remove('open');}
+async function saveVetEntry(){
+  const title=document.getElementById('vet-title').value.trim();if(!title)return;
+  vetEntries.push({date:document.getElementById('vet-date').value.trim(),title,detail:document.getElementById('vet-detail').value.trim(),cost:document.getElementById('vet-cost').value.trim(),status:vetStatus,completed:vetStatus==='past'});
+  closeVetModal();renderVetList();await sbSet('jesper_vet_custom',vetEntries);syncMsg('vet-sync');
+}
+async function deleteVet(i){if(!confirm('Remove this entry?'))return;vetEntries.splice(i,1);renderVetList();await sbSet('jesper_vet_custom',vetEntries);}
+async function markVetDone(i){vetEntries[i].completed=true;vetEntries[i].status='past';renderVetList();await sbSet('jesper_vet_custom',vetEntries);syncMsg('vet-sync');}
+async function loadVetEntries(){const s=await sbGet('jesper_vet_custom');if(s&&Array.isArray(s))vetEntries=s;renderVetList();}
+
+// TO DO
+let todoItems=[];
+async function loadTodo(){
+  const s=await sbGet('horse_todo');
+  if(s&&Array.isArray(s)){todoItems=s;}
+  else{
+    todoItems=[
+      {text:'Call Dr. Raquel — chiropractor ($140/visit)',done:false,urgent:true},
+      {text:'Schedule saddle fitter',done:false,urgent:false},
+      {text:'Decide: Hunters vs Jumpers',done:false,urgent:false},
+      {text:'Confirm class entries with Laken',done:false,urgent:false},
+      {text:'Submit GOHJA show entry',done:false,urgent:false},
+      {text:'Arrange hauling with Laken for GOHJA',done:false,urgent:false},
+      {text:'Pack tack & horse supplies for show',done:false,urgent:false},
+      {text:'Arrange Ocala schooling trip with Laken',done:false,urgent:false},
+    ];
+  }
+  renderTodo();
+}
+function renderTodo(){
+  const list=document.getElementById('todo-list');list.innerHTML='';
+  todoItems.forEach((item,i)=>{
+    const el=document.createElement('div');el.className='todo-item'+(item.done?' done':'');
+    el.innerHTML=`
+      <div class="todo-check" onclick="toggleTodo(${i})">${item.done?'✓':''}</div>
+      <div class="todo-text" onclick="toggleTodo(${i})">${item.text}${item.urgent?'<span class="todo-urgent">This Month</span>':''}</div>
+      <button class="todo-del" onclick="deleteTodo(${i})">×</button>`;
+    list.appendChild(el);
+  });
+}
+function addTodo(){
+  const input=document.getElementById('todo-input');
+  const text=input.value.trim();if(!text)return;
+  todoItems.push({text,done:false,urgent:false});
+  input.value='';renderTodo();saveTodo();
+}
+async function toggleTodo(i){todoItems[i].done=!todoItems[i].done;renderTodo();await saveTodo();}
+async function deleteTodo(i){if(!confirm('Remove this item?'))return;todoItems.splice(i,1);renderTodo();await saveTodo();}
+async function saveTodo(){await sbSet('horse_todo',todoItems);syncMsg('todo-sync');}
+document.getElementById('todo-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTodo();});
+
+// INIT
+initWeek();
+loadProfile();
+loadFeed();
+loadLog();
+loadShowSavings();
+loadShowHistory();
+loadDeworm();
+loadVetEntries();
+loadTodo();
+
+// Wire up deworm checkboxes and note inputs
+document.querySelectorAll('.deworm-item').forEach(item=>{
+  const box=item.querySelector('.deworm-checkbox');
+  box.addEventListener('click',()=>toggleDewormItem(box));
+  const noteInput=item.querySelector('.deworm-note-input');
+  noteInput.addEventListener('change',()=>saveDeworm());
+});
+</script>
+</body>
+</html>
