@@ -273,6 +273,12 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .trail-desc{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5}
 .trail-img{width:100%;border-radius:12px;display:block}
 .code-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;letter-spacing:0.08em}
+.note-tab-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;padding:10px 14px;border:none;background:none;cursor:pointer;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;font-weight:500}
+.note-tab-btn.active{color:var(--forest);border-bottom-color:var(--forest)}
+.note-tab-bar{overflow-x:auto;scrollbar-width:none}
+.note-panel{display:none}.note-panel.active{display:block;animation:fadeIn 0.25s ease}
+.nl-staff{font-size:12px;opacity:.8}
+.bullets{padding-left:18px;font-size:14px;line-height:1.6}.bullets li{margin:4px 0}
 .footer{text-align:center;padding:28px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.12em;color:var(--muted);opacity:0.5;position:relative;z-index:1}
 @media(max-width:480px){.profile-grid{grid-template-columns:1fr}.lesson-add-btns{grid-template-columns:1fr}}
 </style>
@@ -721,29 +727,68 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 
 <!-- ═══ AWAY NOTES ═══ -->
 <div class="tab-panel" id="tab-notes">
+  <div class="sub-tab-bar note-tab-bar">
+    <button class="note-tab-btn active" onclick="showNoteTab('riding',this)">🏇 Riding</button>
+    <button class="note-tab-btn" onclick="showNoteTab('trail',this)">🌳 Trail</button>
+    <button class="note-tab-btn" onclick="showNoteTab('barn',this)">🌾 Barn</button>
+    <button class="note-tab-btn" onclick="showNoteTab('codes',this)">🔢 Codes</button>
+  </div>
   <div class="content">
-    <div class="section">
-      <div class="section-label">Riding Schedule · Dec 26 – Jan 2</div>
-      <div class="card"><ul class="note-list"><li><span class="nl-day">Sat Dec 26</span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Sun Dec 27</span><span class="nl-val">Transitions and lateral work</span></li><li><span class="nl-day">Mon Dec 28</span><span class="nl-val">Trot intervals</span></li><li><span class="nl-day">Tue Dec 29</span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Wed Dec 30</span><span class="nl-val">Jump</span></li><li><span class="nl-day">Thu Dec 31</span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Fri Jan 1</span><span class="nl-val">Hack or trail ride</span></li><li><span class="nl-day">Sat Jan 2</span><span class="nl-val">Optional, poles or groundwork</span></li></ul></div>
-    </div>
-    <div class="section">
-      <div class="section-label">Trail Directions</div>
-      <div class="card"><div class="trail-step"><div class="trail-num">1</div><div><div class="trail-title">Go through the gate by the arena</div><div class="trail-desc">Head down this path to the gate by the arena.</div><img class="trail-img" src="trail1.jpg" alt="Go through the gate by the arena" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">2</div><div><div class="trail-title">Gate code: 1914</div><div class="trail-desc">Lock the gate behind you.</div><img class="trail-img" src="trail2.jpg" alt="Gate code: 1914" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">3</div><div><div class="trail-title">Turn left and ride to the dead end</div><div class="trail-desc">Follow the road all the way down to the gate at the end.</div><img class="trail-img" src="trail3.jpg" alt="Turn left and ride to the dead end" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">4</div><div><div class="trail-title">Go through the opening on the right</div><div class="trail-desc">At the dead end, it's the walk-through opening on your right.</div><img class="trail-img" src="trail4.jpg" alt="Go through the opening on the right" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">5</div><div><div class="trail-title">Follow the path to the next opening</div><div class="trail-desc">Stay on this sandy path along the fence.</div><img class="trail-img" src="trail5.jpg" alt="Follow the path to the next opening" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">6</div><div><div class="trail-title">Go through the second opening</div><div class="trail-desc">This one has the warning sign on it.</div><img class="trail-img" src="trail6.jpg" alt="Go through the second opening" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">7</div><div><div class="trail-title">Turn right and follow the fence line</div><div class="trail-desc">The trail is a big rectangle. You can cut across to make it half as long at a few points.</div><img class="trail-img" src="trail7.jpg" alt="Turn right and follow the fence line" loading="lazy"></div></div></div>
-    </div>
-    <div class="section">
-      <div class="section-label">Salt</div>
-      <div class="card">
-        <div style="font-size:14px;margin-bottom:12px">When the salt arrives, put it in Jesper's container in the feed room.</div>
-        <img class="trail-img" src="salt.jpg" alt="Jesper's container in the feed room" loading="lazy">
+    <div class="note-panel active" id="note-riding">
+      <div class="section">
+        <div class="section-label">Riding Schedule · Dec 26 – Jan 2</div>
+        <div class="card">
+          <div style="font-size:14px;line-height:1.6;margin-bottom:6px">Rides are usually 40–45 minutes. On every ride except the hack, keep him moving.</div>
+          <ul class="note-list"><li><span class="nl-day">Sat Dec 26<br><span class="nl-staff">Harrison working</span></span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Sun Dec 27<br><span class="nl-staff">Harrison working</span></span><span class="nl-val">Transitions and lateral work</span></li><li><span class="nl-day">Mon Dec 28<br><span class="nl-staff">Laken working</span></span><span class="nl-val">Trot intervals*</span></li><li><span class="nl-day">Tue Dec 29<br><span class="nl-staff">Harrison working</span></span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Wed Dec 30<br><span class="nl-staff">Harrison working</span></span><span class="nl-val">Jump</span></li><li><span class="nl-day">Thu Dec 31<br><span class="nl-staff">Laken working</span></span><span class="nl-val nl-off">Off</span></li><li><span class="nl-day">Fri Jan 1<br><span class="nl-staff">Laken working</span></span><span class="nl-val">Hack or trail ride</span></li><li><span class="nl-day">Sat Jan 2<br><span class="nl-staff">Laken working</span></span><span class="nl-val">Optional: poles or groundwork</span></li></ul>
+          <div class="info-box"><span>⏱️</span><span><strong>*Trot intervals:</strong> 10 minutes walk warm-up, then 3 sets of 5 minutes of forward trot with 2 minutes of walk between sets, changing direction each set, then a 10-minute cool-down walk.</span></div>
+        </div>
       </div>
     </div>
-    <div class="section">
-      <div class="section-label">Codes</div>
-      <div class="card"><ul class="note-list">
-        <li><span class="nl-day">Trail gate (by the arena)</span><span class="code-val">1914</span></li>
-        <li><span class="nl-day">Wagon</span><span class="code-val">5588</span></li>
-        <li><span class="nl-day">Tack room door</span><span class="code-val">4951</span></li>
-      </ul></div>
+    <div class="note-panel" id="note-trail">
+      <div class="section">
+        <div class="section-label">Trail Directions</div>
+        <div class="card"><div class="trail-step"><div class="trail-num">1</div><div><div class="trail-title">Go through the gate by the arena</div><div class="trail-desc">Head down this path to the gate by the arena.</div><img class="trail-img" src="trail1.jpg" alt="Go through the gate by the arena" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">2</div><div><div class="trail-title">Gate code: 1914</div><div class="trail-desc">Lock the gate behind you.</div><img class="trail-img" src="trail2.jpg" alt="Gate code: 1914" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">3</div><div><div class="trail-title">Turn left and ride to the dead end</div><div class="trail-desc">Follow the road all the way down to the gate at the end.</div><img class="trail-img" src="trail3.jpg" alt="Turn left and ride to the dead end" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">4</div><div><div class="trail-title">Go through the opening on the right</div><div class="trail-desc">At the dead end, it's the walk-through opening on your right.</div><img class="trail-img" src="trail4.jpg" alt="Go through the opening on the right" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">5</div><div><div class="trail-title">Follow the path to the next opening</div><div class="trail-desc">Stay on this sandy path along the fence.</div><img class="trail-img" src="trail5.jpg" alt="Follow the path to the next opening" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">6</div><div><div class="trail-title">Go through the second opening</div><div class="trail-desc">This one has the warning sign on it.</div><img class="trail-img" src="trail6.jpg" alt="Go through the second opening" loading="lazy"></div></div><div class="trail-step"><div class="trail-num">7</div><div><div class="trail-title">Turn right and follow the fence line</div><div class="trail-desc">The trail is a big rectangle. You can cut across to make it half as long at a few points.</div><img class="trail-img" src="trail7.jpg" alt="Turn right and follow the fence line" loading="lazy"></div></div></div>
+      </div>
+    </div>
+    <div class="note-panel" id="note-barn">
+      <div class="section">
+        <div class="section-label">Hay</div>
+        <div class="card">
+          <ul class="bullets">
+            <li>There are 3 new bales: 2 in front of his stall and 1 in the shed.</li>
+            <li>Keep an eye on the hay. You may need to bring another bale up from the hay stall around the 30th.</li>
+            <li>If you toss hay before the barn staff get to Jesper's stall, clip this sign on his hay bag. Take it off before you leave so they don't think it's for the next day too.</li>
+          </ul>
+          <img class="trail-img" src="haysign.jpg" alt="Hay Was Tossed sign" loading="lazy" style="margin-top:12px">
+          <div class="trail-desc" style="margin:12px 0 10px">This is where the sign is kept.</div>
+          <img class="trail-img" src="haysign-spot.jpg" alt="Where the hay sign is kept" loading="lazy">
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">Poo Pit (optional)</div>
+        <div class="card">
+          <div style="font-size:14px;margin-bottom:12px">If you'd like to pick his paddock, the poo pit is here.</div>
+          <img class="trail-img" src="poo1.jpg" alt="Way to the poo pit" loading="lazy">
+          <img class="trail-img" src="poo2.jpg" alt="Poo pit" loading="lazy" style="margin-top:12px">
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">Salt</div>
+        <div class="card">
+          <div style="font-size:14px;margin-bottom:12px">When the salt arrives, put it in Jesper's container in the feed room.</div>
+          <img class="trail-img" src="salt.jpg" alt="Jesper's container in the feed room" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="note-panel" id="note-codes">
+      <div class="section">
+        <div class="section-label">Codes</div>
+        <div class="card"><ul class="note-list">
+          <li><span class="nl-day">Trail gate (by the arena)</span><span class="code-val">1914</span></li>
+          <li><span class="nl-day">Wagon</span><span class="code-val">5588</span></li>
+          <li><span class="nl-day">Tack room door</span><span class="code-val">4951</span></li>
+        </ul></div>
+      </div>
     </div>
   </div>
 </div>
@@ -1401,6 +1446,15 @@ document.querySelectorAll('.deworm-item').forEach(item=>{
   const noteInput=item.querySelector('.deworm-note-input');
   noteInput.addEventListener('change',()=>saveDeworm());
 });
+</script>
+<script>
+function showNoteTab(name,btn){
+  document.querySelectorAll('.note-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.note-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('note-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+}
 </script>
 </body>
 </html>
